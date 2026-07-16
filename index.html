@@ -1,0 +1,1575 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MBG NYA 9F</title>
+  <style>
+    /* ===== RESET & GLOBAL ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #1a1a2e;
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== SPLASH SCREEN ===== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, #6c5ce7, #a29bfe);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #splash .logo {
+      font-size: 72px;
+      background: white;
+      width: 120px;
+      height: 120px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    #splash h1 {
+      margin-top: 24px;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    #splash small {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-top: 8px;
+    }
+    #splash .loader {
+      margin-top: 30px;
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ===== APP LAYOUT ===== */
+    #app {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      background: #12121f;
+    }
+    #app.active {
+      display: flex;
+    }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      background: rgba(30, 30, 50, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+      min-height: 56px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-left .back-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .header-left .back-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+    }
+    .project-name {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid transparent;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #eee;
+      cursor: pointer;
+      transition: 0.2s;
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-name:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .project-name.editing {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: #6c5ce7;
+      outline: none;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-btn {
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 20px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+    }
+    .header-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .header-btn:active {
+      transform: scale(0.92);
+    }
+    .header-btn .badge {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: #6c5ce7;
+      color: white;
+      font-size: 10px;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    /* ===== CANVAS AREA ===== */
+    .canvas-wrapper {
+      flex: 1;
+      position: relative;
+      background: #1a1a2e;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .canvas-container {
+      position: relative;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+      border-radius: 12px;
+      background: #2a2a3a;
+      background-image: linear-gradient(45deg, #3a3a4a 25%, transparent 25%, transparent 75%, #3a3a4a 75%),
+        linear-gradient(45deg, #3a3a4a 25%, transparent 25%, transparent 75%, #3a3a4a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+    }
+    #editorCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background: transparent;
+      cursor: crosshair;
+    }
+
+    /* ===== TOOLBAR BAWAH ===== */
+    .main-toolbar {
+      background: rgba(30, 30, 50, 0.9);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 12px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .toolbar-btn {
+      background: transparent;
+      border: none;
+      color: #aaa;
+      font-size: 24px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 20px;
+      min-width: 60px;
+    }
+    .toolbar-btn span {
+      font-size: 10px;
+      font-weight: 500;
+      color: #777;
+      letter-spacing: 0.3px;
+    }
+    .toolbar-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .toolbar-btn.active {
+      color: #6c5ce7;
+      background: rgba(108, 92, 231, 0.15);
+    }
+    .toolbar-btn.active span {
+      color: #6c5ce7;
+    }
+    .toolbar-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ===== EDITING PANEL ===== */
+    .editing-panel {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 30, 50, 0.95);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 20px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 16px 60px rgba(0, 0, 0, 0.6);
+      display: none;
+      max-width: 500px;
+      width: 90%;
+      max-height: 60vh;
+      overflow-y: auto;
+      z-index: 100;
+    }
+    .editing-panel.open {
+      display: block;
+      animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+    .editing-panel h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 10px;
+    }
+    .panel-group {
+      margin-bottom: 14px;
+    }
+    .panel-group label {
+      font-size: 13px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .panel-group input[type="range"] {
+      width: 100%;
+      accent-color: #6c5ce7;
+      background: #2a2a3a;
+      height: 4px;
+      border-radius: 4px;
+    }
+    .panel-group input[type="text"],
+    .panel-group input[type="number"],
+    .panel-group select {
+      width: 100%;
+      padding: 6px 12px;
+      border-radius: 30px;
+      border: 1px solid #3a3a4a;
+      background: #1a1a2e;
+      color: #eee;
+      font-size: 13px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .panel-group input:focus,
+    .panel-group select:focus {
+      border-color: #6c5ce7;
+      box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.15);
+    }
+    .panel-group .color-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .panel-group .color-row input[type="color"] {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 40px;
+      background: none;
+      cursor: pointer;
+    }
+    .panel-group .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .panel-group .btn-row button {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 16px;
+      border-radius: 30px;
+      color: #ccc;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .panel-group .btn-row button:hover {
+      background: rgba(108, 92, 231, 0.2);
+      border-color: #6c5ce7;
+      color: #fff;
+    }
+    .panel-group .btn-row button.active {
+      background: #6c5ce7;
+      border-color: #6c5ce7;
+      color: #fff;
+    }
+    .panel-close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: #888;
+      font-size: 20px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .panel-close:hover {
+      color: #fff;
+    }
+
+    /* ===== MENU DROPDOWN ===== */
+    .menu-dropdown {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      background: rgba(30, 30, 50, 0.96);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 8px 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      display: none;
+      min-width: 180px;
+      z-index: 200;
+    }
+    .menu-dropdown.open {
+      display: block;
+    }
+    .menu-dropdown button {
+      background: none;
+      border: none;
+      color: #ccc;
+      padding: 10px 20px;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-dropdown button:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6c5ce7;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 700px) {
+      .header-center .project-name {
+        max-width: 120px;
+        font-size: 14px;
+      }
+      .toolbar-btn {
+        font-size: 18px;
+        min-width: 48px;
+        padding: 6px 10px;
+      }
+      .toolbar-btn span {
+        font-size: 8px;
+      }
+      .editing-panel {
+        bottom: 80px;
+        padding: 16px 20px;
+        max-width: 95%;
+      }
+    }
+    @media (max-width: 500px) {
+      .header-btn {
+        font-size: 16px;
+        padding: 4px 8px;
+      }
+      .project-name {
+        font-size: 12px;
+        max-width: 80px;
+      }
+      .toolbar-btn {
+        font-size: 16px;
+        min-width: 40px;
+        padding: 4px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== SPLASH SCREEN ===== -->
+  <div id="splash">
+    <div class="logo">✧</div>
+    <h1>MBG NYA 9F</h1>
+    <small>Modifikasi Berkas Grafis Nyata untuk Your Art</small>
+    <div class="loader"></div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="app">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="back-btn" id="backBtn" title="Kembali">←</button>
+      </div>
+      <div class="header-center">
+        <span class="project-name" id="projectName" contenteditable="false">Proyek Baru</span>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" id="undoBtn" title="Undo">↶</button>
+        <button class="header-btn" id="redoBtn" title="Redo">↷</button>
+        <button class="header-btn" id="saveBtn" title="Simpan Proyek">💾</button>
+        <button class="header-btn" id="menuBtn" title="Menu">⋮</button>
+        <!-- MENU DROPDOWN -->
+        <div class="menu-dropdown" id="menuDropdown">
+          <button id="menuNew">📄 Proyek Baru</button>
+          <button id="menuOpen">📂 Buka Proyek</button>
+          <button id="menuExport">🖼 Export Gambar</button>
+          <button id="menuCanvas">📐 Pengaturan Kanvas</button>
+          <button id="menuHelp">❓ Bantuan</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CANVAS -->
+    <div class="canvas-wrapper">
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="editorCanvas" width="800" height="600"></canvas>
+      </div>
+    </div>
+
+    <!-- TOOLBAR BAWAH -->
+    <div class="main-toolbar">
+      <button class="toolbar-btn" data-tool="image"><span>📷</span><span>Foto</span></button>
+      <button class="toolbar-btn" data-tool="crop"><span>✂</span><span>Crop</span></button>
+      <button class="toolbar-btn" data-tool="text"><span>📝</span><span>Teks</span></button>
+      <button class="toolbar-btn" data-tool="shape"><span>◻</span><span>Shape</span></button>
+      <button class="toolbar-btn" data-tool="filter"><span>🎨</span><span>Filter</span></button>
+      <button class="toolbar-btn" data-tool="adjust"><span>☀</span><span>Adjust</span></button>
+      <button class="toolbar-btn" data-tool="resize"><span>📐</span><span>Resize</span></button>
+    </div>
+
+    <!-- EDITING PANEL -->
+    <div class="editing-panel" id="editingPanel">
+      <button class="panel-close" id="panelClose">✕</button>
+      <h3 id="panelTitle">Pengaturan</h3>
+      <div id="panelContent"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- ==================== JAVASCRIPT ======================== -->
+  <!-- ======================================================= -->
+  <script>
+    (function() {
+      'use strict';
+
+      // =============== SPLASH ===============
+      const splash = document.getElementById('splash');
+      const app = document.getElementById('app');
+      setTimeout(() => {
+        splash.classList.add('hide');
+        app.classList.add('active');
+        initApp();
+      }, 2500);
+
+      // =============== STATE & HISTORY ===============
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      let projectName = 'Proyek Baru';
+      let imageLoaded = false;
+      let baseImage = null; // ImageData asli (setelah crop/resize)
+      let originalFileData = null; // untuk reset
+
+      // Objek-objek di kanvas (teks, shape, highlight, dll)
+      let objects = [];
+      let selectedObjectIndex = -1;
+
+      // History
+      let history = [];
+      let historyIndex = -1;
+      const MAX_HISTORY = 40;
+
+      // State sementara untuk panel
+      let currentTool = null;
+      let tempState = {};
+
+      // =============== DOM REFS ===============
+      const projectNameEl = document.getElementById('projectName');
+      const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
+      const saveBtn = document.getElementById('saveBtn');
+      const menuBtn = document.getElementById('menuBtn');
+      const menuDropdown = document.getElementById('menuDropdown');
+      const backBtn = document.getElementById('backBtn');
+      const panel = document.getElementById('editingPanel');
+      const panelTitle = document.getElementById('panelTitle');
+      const panelContent = document.getElementById('panelContent');
+      const panelClose = document.getElementById('panelClose');
+      const toolbarBtns = document.querySelectorAll('.toolbar-btn');
+
+      // =============== FUNGSI DASAR ===============
+      function saveHistory() {
+        // Simpan state saat ini ke history
+        const state = {
+          objects: JSON.parse(JSON.stringify(objects)),
+          baseImage: baseImage ? Array.from(baseImage.data) : null,
+          width: canvas.width,
+          height: canvas.height,
+          projectName: projectName
+        };
+        // Potong history setelah index
+        history = history.slice(0, historyIndex + 1);
+        history.push(state);
+        if (history.length > MAX_HISTORY) history.shift();
+        historyIndex = history.length - 1;
+        updateUndoRedoButtons();
+      }
+
+      function undo() {
+        if (historyIndex <= 0) return;
+        historyIndex--;
+        restoreState(history[historyIndex]);
+        updateUndoRedoButtons();
+      }
+
+      function redo() {
+        if (historyIndex >= history.length - 1) return;
+        historyIndex++;
+        restoreState(history[historyIndex]);
+        updateUndoRedoButtons();
+      }
+
+      function restoreState(state) {
+        if (!state) return;
+        projectName = state.projectName || 'Proyek Baru';
+        projectNameEl.textContent = projectName;
+        canvas.width = state.width;
+        canvas.height = state.height;
+        objects = JSON.parse(JSON.stringify(state.objects || []));
+        if (state.baseImage) {
+          const imgData = ctx.createImageData(state.width, state.height);
+          imgData.data.set(new Uint8ClampedArray(state.baseImage));
+          baseImage = imgData;
+          imageLoaded = true;
+        } else {
+          baseImage = null;
+          imageLoaded = false;
+        }
+        render();
+        updateCanvasContainerSize();
+      }
+
+      function updateUndoRedoButtons() {
+        undoBtn.style.opacity = historyIndex > 0 ? '1' : '0.3';
+        redoBtn.style.opacity = historyIndex < history.length - 1 ? '1' : '0.3';
+      }
+
+      // =============== RENDER ===============
+      function render() {
+        const w = canvas.width,
+          h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Gambar base image
+        if (baseImage) {
+          ctx.putImageData(baseImage, 0, 0);
+        } else {
+          // Isi dengan background transparan (tidak perlu karena canvas sudah clear)
+        }
+
+        // Gambar semua objek
+        objects.forEach(obj => {
+          ctx.save();
+          if (obj.type === 'text') {
+            ctx.font = `${obj.size || 30}px ${obj.font || 'Arial'}`;
+            ctx.fillStyle = obj.color || '#ffffff';
+            ctx.shadowColor = obj.shadow ? 'rgba(0,0,0,0.5)' : 'transparent';
+            ctx.shadowBlur = obj.shadow ? 6 : 0;
+            if (obj.outline) {
+              ctx.strokeStyle = obj.outlineColor || '#000';
+              ctx.lineWidth = 3;
+              ctx.strokeText(obj.text, obj.x, obj.y);
+            }
+            ctx.fillText(obj.text, obj.x, obj.y);
+          } else if (obj.type === 'rect') {
+            ctx.strokeStyle = obj.color || '#00b894';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.strokeRect(obj.x, obj.y, obj.w || 80, obj.h || 60);
+          } else if (obj.type === 'circle') {
+            ctx.beginPath();
+            ctx.arc(obj.x, obj.y, obj.r || 30, 0, 2 * Math.PI);
+            ctx.strokeStyle = obj.color || '#fd79a8';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.stroke();
+          } else if (obj.type === 'line') {
+            ctx.beginPath();
+            ctx.moveTo(obj.x1, obj.y1);
+            ctx.lineTo(obj.x2, obj.y2);
+            ctx.strokeStyle = obj.color || '#fdcb6e';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.stroke();
+          } else if (obj.type === 'arrow') {
+            ctx.fillStyle = obj.color || '#fdcb6e';
+            // kepala panah
+            ctx.beginPath();
+            ctx.moveTo(obj.x, obj.y);
+            ctx.lineTo(obj.x - 40, obj.y - 15);
+            ctx.lineTo(obj.x - 40, obj.y + 15);
+            ctx.closePath();
+            ctx.fill();
+            // batang
+            ctx.fillRect(obj.x - 60, obj.y - 4, 40, 8);
+          } else if (obj.type === 'highlight') {
+            ctx.fillStyle = 'rgba(255, 235, 59, 0.4)';
+            ctx.fillRect(obj.x, obj.y, obj.w || 150, obj.h || 40);
+          }
+          ctx.restore();
+        });
+
+        // Crop overlay jika mode crop aktif
+        if (currentTool === 'crop' && isDragging) {
+          ctx.save();
+          ctx.strokeStyle = '#6c5ce7';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          const x = Math.min(cropStart.x, cropEnd.x);
+          const y = Math.min(cropStart.y, cropEnd.y);
+          const wc = Math.abs(cropEnd.x - cropStart.x);
+          const hc = Math.abs(cropEnd.y - cropStart.y);
+          ctx.strokeRect(x, y, wc, hc);
+          ctx.restore();
+        }
+
+        updateCanvasContainerSize();
+      }
+
+      function updateCanvasContainerSize() {
+        // Sesuaikan container dengan ukuran canvas
+        const containerStyle = container.style;
+        const maxW = window.innerWidth - 80;
+        const maxH = window.innerHeight - 200;
+        const ratio = Math.min(maxW / canvas.width, maxH / canvas.height, 1);
+        const w = canvas.width * ratio;
+        const h = canvas.height * ratio;
+        container.style.width = w + 'px';
+        container.style.height = h + 'px';
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+      }
+
+      // =============== LOAD GAMBAR ===============
+      function loadImageFromFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            // Tentukan ukuran kanvas (maks 1200x800)
+            let w = img.width,
+              h = img.height;
+            const maxW = 1200,
+              maxH = 800;
+            if (w > maxW || h > maxH) {
+              const ratio = Math.min(maxW / w, maxH / h);
+              w = Math.floor(w * ratio);
+              h = Math.floor(h * ratio);
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+            baseImage = ctx.getImageData(0, 0, w, h);
+            imageLoaded = true;
+            originalFileData = baseImage.data.slice(); // simpan copy
+            objects = [];
+            saveHistory();
+            render();
+            closePanel();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =============== OBJEK MANIPULASI ===============
+      function addObject(obj) {
+        objects.push(obj);
+        saveHistory();
+        render();
+      }
+
+      function deleteSelectedObject() {
+        if (selectedObjectIndex >= 0 && selectedObjectIndex < objects.length) {
+          objects.splice(selectedObjectIndex, 1);
+          selectedObjectIndex = -1;
+          saveHistory();
+          render();
+        }
+      }
+
+      // =============== CROP ===============
+      let isDragging = false;
+      let cropStart = { x: 0, y: 0 };
+      let cropEnd = { x: 0, y: 0 };
+
+      function startCrop() {
+        currentTool = 'crop';
+        isDragging = false;
+        // event listener di canvas
+        canvas.onmousedown = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          const x = (e.clientX - rect.left) * scaleX;
+          const y = (e.clientY - rect.top) * scaleY;
+          cropStart = { x, y };
+          cropEnd = { x, y };
+          isDragging = true;
+        };
+        canvas.onmousemove = (e) => {
+          if (!isDragging) return;
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          const x = (e.clientX - rect.left) * scaleX;
+          const y = (e.clientY - rect.top) * scaleY;
+          cropEnd = { x, y };
+          render();
+          // Gambar ulang overlay crop
+          ctx.save();
+          ctx.strokeStyle = '#6c5ce7';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          const x1 = Math.min(cropStart.x, cropEnd.x);
+          const y1 = Math.min(cropStart.y, cropEnd.y);
+          const w = Math.abs(cropEnd.x - cropStart.x);
+          const h = Math.abs(cropEnd.y - cropStart.y);
+          ctx.strokeRect(x1, y1, w, h);
+          ctx.restore();
+        };
+        canvas.onmouseup = () => {
+          if (isDragging) {
+            isDragging = false;
+            // Terapkan crop
+            const x1 = Math.min(cropStart.x, cropEnd.x);
+            const y1 = Math.min(cropStart.y, cropEnd.y);
+            const w = Math.abs(cropEnd.x - cropStart.x);
+            const h = Math.abs(cropEnd.y - cropStart.y);
+            if (w > 5 && h > 5) {
+              const imgData = ctx.getImageData(x1, y1, w, h);
+              baseImage = imgData;
+              canvas.width = w;
+              canvas.height = h;
+              imageLoaded = true;
+              objects = [];
+              saveHistory();
+              render();
+            }
+            closePanel();
+          }
+        };
+      }
+
+      // =============== PANEL ===============
+      function openPanel(title, html) {
+        panelTitle.textContent = title;
+        panelContent.innerHTML = html;
+        panel.classList.add('open');
+      }
+
+      function closePanel() {
+        panel.classList.remove('open');
+        currentTool = null;
+        // Reset event listener canvas
+        canvas.onmousedown = null;
+        canvas.onmousemove = null;
+        canvas.onmouseup = null;
+        toolbarBtns.forEach(b => b.classList.remove('active'));
+        render();
+      }
+
+      // =============== TOOL HANDLERS ===============
+      function handleTool(tool) {
+        closePanel();
+        currentTool = tool;
+        toolbarBtns.forEach(b => b.classList.remove('active'));
+        document.querySelector(`.toolbar-btn[data-tool="${tool}"]`)?.classList.add('active');
+
+        switch (tool) {
+          case 'image':
+            openPanel('📷 Foto', `
+              <div class="panel-group">
+                <label>Pilih gambar</label>
+                <input type="file" id="imageUpload" accept="image/*" style="display:none">
+                <button class="btn-row" style="width:100%;padding:8px;border-radius:30px;border:1px dashed #6c5ce7;background:transparent;color:#ccc;cursor:pointer;" onclick="document.getElementById('imageUpload').click()">📤 Upload Gambar</button>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn-row" onclick="replaceImage()">Ganti Gambar</button>
+                  <button class="btn-row" onclick="removeImage()">Hapus Gambar</button>
+                </div>
+              </div>
+            `);
+            document.getElementById('imageUpload')?.addEventListener('change', (e) => {
+              if (e.target.files.length) loadImageFromFile(e.target.files[0]);
+              closePanel();
+            });
+            break;
+
+          case 'crop':
+            openPanel('✂ Crop', `
+              <div class="panel-group">
+                <label>Rasio</label>
+                <div class="btn-row">
+                  <button class="active" onclick="setCropRatio('free')">Bebas</button>
+                  <button onclick="setCropRatio('1:1')">1:1</button>
+                  <button onclick="setCropRatio('4:3')">4:3</button>
+                  <button onclick="setCropRatio('16:9')">16:9</button>
+                  <button onclick="setCropRatio('A4')">A4</button>
+                </div>
+                <div style="margin-top:12px;">
+                  <button class="btn-row" style="background:#6c5ce7;color:#fff;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;" onclick="startCrop()">✂ Mulai Crop</button>
+                </div>
+              </div>
+            `);
+            break;
+
+          case 'text':
+            openPanel('📝 Teks', `
+              <div class="panel-group">
+                <label>Teks</label>
+                <input type="text" id="textContent" value="MBG 9F" placeholder="Tulis teks...">
+              </div>
+              <div class="panel-group">
+                <label>Font</label>
+                <select id="textFont">
+                  <option value="Arial">Arial</option>
+                  <option value="Segoe UI">Segoe UI</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Georgia">Georgia</option>
+                </select>
+              </div>
+              <div class="panel-group">
+                <label>Ukuran <span id="textSizeVal">30</span></label>
+                <input type="range" id="textSize" min="10" max="100" value="30" oninput="document.getElementById('textSizeVal').textContent=this.value">
+              </div>
+              <div class="panel-group">
+                <label>Warna</label>
+                <input type="color" id="textColor" value="#ffffff">
+              </div>
+              <div class="panel-group">
+                <label>Outline</label>
+                <div class="color-row">
+                  <input type="checkbox" id="textOutline"> <span style="color:#aaa;">Aktifkan</span>
+                  <input type="color" id="textOutlineColor" value="#000000">
+                </div>
+              </div>
+              <div class="panel-group">
+                <label>Shadow</label>
+                <input type="checkbox" id="textShadow">
+              </div>
+              <div class="panel-group">
+                <label>Posisi X <span id="textXVal">50</span></label>
+                <input type="range" id="textX" min="0" max="800" value="50" oninput="document.getElementById('textXVal').textContent=this.value">
+                <label>Posisi Y <span id="textYVal">50</span></label>
+                <input type="range" id="textY" min="0" max="600" value="50" oninput="document.getElementById('textYVal').textContent=this.value">
+              </div>
+              <button class="btn-row" style="background:#6c5ce7;color:#fff;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;width:100%;" onclick="addTextFromPanel()">+ Tambah Teks</button>
+            `);
+            break;
+
+          case 'shape':
+            openPanel('◻ Shape', `
+              <div class="panel-group">
+                <label>Jenis</label>
+                <div class="btn-row">
+                  <button onclick="addShapeFromPanel('rect')">⬜ Kotak</button>
+                  <button onclick="addShapeFromPanel('circle')">⚪ Lingkaran</button>
+                  <button onclick="addShapeFromPanel('line')">➖ Garis</button>
+                  <button onclick="addShapeFromPanel('arrow')">➡️ Panah</button>
+                </div>
+              </div>
+              <div class="panel-group">
+                <label>Warna</label>
+                <input type="color" id="shapeColor" value="#00b894">
+              </div>
+              <div class="panel-group">
+                <label>Tebal garis <span id="shapeStrokeVal">3</span></label>
+                <input type="range" id="shapeStroke" min="1" max="10" value="3" oninput="document.getElementById('shapeStrokeVal').textContent=this.value">
+              </div>
+            `);
+            break;
+
+          case 'filter':
+            openPanel('🎨 Filter', `
+              <div class="panel-group">
+                <div class="btn-row">
+                  <button class="active" onclick="applyFilter('normal')">Normal</button>
+                  <button onclick="applyFilter('vintage')">Vintage</button>
+                  <button onclick="applyFilter('bw')">B&W</button>
+                  <button onclick="applyFilter('warm')">Warm</button>
+                  <button onclick="applyFilter('cool')">Cool</button>
+                </div>
+              </div>
+            `);
+            break;
+
+          case 'adjust':
+            openPanel('☀ Adjust', `
+              <div class="panel-group">
+                <label>Brightness <span id="adjBrightVal">100</span></label>
+                <input type="range" id="adjBright" min="0" max="200" value="100" oninput="document.getElementById('adjBrightVal').textContent=this.value; applyAdjust()">
+                <label>Contrast <span id="adjContrastVal">100</span></label>
+                <input type="range" id="adjContrast" min="0" max="200" value="100" oninput="document.getElementById('adjContrastVal').textContent=this.value; applyAdjust()">
+                <label>Saturation <span id="adjSatVal">100</span></label>
+                <input type="range" id="adjSat" min="0" max="200" value="100" oninput="document.getElementById('adjSatVal').textContent=this.value; applyAdjust()">
+                <label>Exposure <span id="adjExpVal">0</span></label>
+                <input type="range" id="adjExp" min="-50" max="50" value="0" oninput="document.getElementById('adjExpVal').textContent=this.value; applyAdjust()">
+                <label>Blur <span id="adjBlurVal">0</span></label>
+                <input type="range" id="adjBlur" min="0" max="10" value="0" oninput="document.getElementById('adjBlurVal').textContent=this.value; applyAdjust()">
+                <button class="btn-row" style="background:#6c5ce7;color:#fff;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;width:100%;margin-top:8px;" onclick="applyAdjustCommit()">Terapkan</button>
+              </div>
+            `);
+            break;
+
+          case 'resize':
+            openPanel('📐 Resize', `
+              <div class="panel-group">
+                <label>Ukuran Custom</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="number" id="resizeW" placeholder="Lebar" value="${canvas.width}">
+                  <input type="number" id="resizeH" placeholder="Tinggi" value="${canvas.height}">
+                </div>
+                <button class="btn-row" style="background:#6c5ce7;color:#fff;border:none;padding:8px 20px;border-radius:30px;cursor:pointer;width:100%;margin-top:8px;" onclick="applyResize()">Terapkan</button>
+              </div>
+              <div class="panel-group">
+                <label>Preset</label>
+                <div class="btn-row">
+                  <button onclick="resizePreset('hd')">HD (1920x1080)</button>
+                  <button onclick="resizePreset('poster')">Poster (600x900)</button>
+                  <button onclick="resizePreset('thumbnail')">Thumbnail (400x400)</button>
+                </div>
+              </div>
+            `);
+            break;
+        }
+      }
+
+      // =============== FUNGSI UNTUK PANEL ===============
+      window.addTextFromPanel = function() {
+        const text = document.getElementById('textContent')?.value || 'Teks';
+        const font = document.getElementById('textFont')?.value || 'Arial';
+        const size = parseInt(document.getElementById('textSize')?.value || 30);
+        const color = document.getElementById('textColor')?.value || '#ffffff';
+        const outline = document.getElementById('textOutline')?.checked || false;
+        const outlineColor = document.getElementById('textOutlineColor')?.value || '#000';
+        const shadow = document.getElementById('textShadow')?.checked || false;
+        const x = parseInt(document.getElementById('textX')?.value || 50);
+        const y = parseInt(document.getElementById('textY')?.value || 50);
+        addObject({
+          type: 'text',
+          text,
+          font,
+          size,
+          color,
+          outline,
+          outlineColor,
+          shadow,
+          x,
+          y
+        });
+        closePanel();
+      };
+
+      window.addShapeFromPanel = function(type) {
+        const color = document.getElementById('shapeColor')?.value || '#00b894';
+        const stroke = parseInt(document.getElementById('shapeStroke')?.value || 3);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        let obj = { type, color, strokeWidth: stroke };
+        if (type === 'rect') {
+          obj.x = cx - 40;
+          obj.y = cy - 30;
+          obj.w = 80;
+          obj.h = 60;
+        } else if (type === 'circle') {
+          obj.x = cx;
+          obj.y = cy;
+          obj.r = 30;
+        } else if (type === 'line') {
+          obj.x1 = cx - 40;
+          obj.y1 = cy;
+          obj.x2 = cx + 40;
+          obj.y2 = cy;
+        } else if (type === 'arrow') {
+          obj.x = cx + 20;
+          obj.y = cy;
+        }
+        addObject(obj);
+        closePanel();
+      };
+
+      // Filter
+      window.applyFilter = function(type) {
+        if (!baseImage) return;
+        const data = baseImage.data;
+        const w = canvas.width,
+          h = canvas.height;
+        const newData = new Uint8ClampedArray(data);
+        for (let i = 0; i < newData.length; i += 4) {
+          let r = newData[i],
+            g = newData[i + 1],
+            b = newData[i + 2];
+          switch (type) {
+            case 'vintage':
+              r = r * 0.9 + 30;
+              g = g * 0.8 + 20;
+              b = b * 0.7 + 10;
+              break;
+            case 'bw':
+              const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+              r = g = b = gray;
+              break;
+            case 'warm':
+              r = Math.min(255, r * 1.1);
+              b = Math.max(0, b * 0.8);
+              break;
+            case 'cool':
+              b = Math.min(255, b * 1.1);
+              r = Math.max(0, r * 0.8);
+              break;
+            default:
+              break;
+          }
+          newData[i] = Math.min(255, Math.max(0, r));
+          newData[i + 1] = Math.min(255, Math.max(0, g));
+          newData[i + 2] = Math.min(255, Math.max(0, b));
+        }
+        baseImage.data.set(newData);
+        saveHistory();
+        render();
+        closePanel();
+      };
+
+      // Adjust
+      let adjustTemp = null;
+      window.applyAdjust = function() {
+        if (!baseImage) return;
+        const bright = parseInt(document.getElementById('adjBright')?.value || 100);
+        const contrast = parseInt(document.getElementById('adjContrast')?.value || 100);
+        const sat = parseInt(document.getElementById('adjSat')?.value || 100);
+        const exp = parseInt(document.getElementById('adjExp')?.value || 0);
+        const blur = parseInt(document.getElementById('adjBlur')?.value || 0);
+
+        // Terapkan ke data sementara
+        const data = baseImage.data;
+        const w = canvas.width,
+          h = canvas.height;
+        const newData = new Uint8ClampedArray(data);
+        for (let i = 0; i < newData.length; i += 4) {
+          let r = newData[i],
+            g = newData[i + 1],
+            b = newData[i + 2];
+          // Brightness
+          r = r * (bright / 100);
+          g = g * (bright / 100);
+          b = b * (bright / 100);
+          // Contrast
+          r = ((r / 255 - 0.5) * (contrast / 100) + 0.5) * 255;
+          g = ((g / 255 - 0.5) * (contrast / 100) + 0.5) * 255;
+          b = ((b / 255 - 0.5) * (contrast / 100) + 0.5) * 255;
+          // Saturation
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = gray + (r - gray) * (sat / 100);
+          g = gray + (g - gray) * (sat / 100);
+          b = gray + (b - gray) * (sat / 100);
+          // Exposure
+          r += exp * 2;
+          g += exp * 2;
+          b += exp * 2;
+          newData[i] = Math.min(255, Math.max(0, r));
+          newData[i + 1] = Math.min(255, Math.max(0, g));
+          newData[i + 2] = Math.min(255, Math.max(0, b));
+        }
+        // Blur sederhana (box blur 3x3)
+        if (blur > 0) {
+          const kernelSize = 3;
+          const half = 1;
+          const temp = new Uint8ClampedArray(newData);
+          for (let y = half; y < h - half; y++) {
+            for (let x = half; x < w - half; x++) {
+              let r2 = 0,
+                g2 = 0,
+                b2 = 0;
+              for (let dy = -half; dy <= half; dy++) {
+                for (let dx = -half; dx <= half; dx++) {
+                  const idx = ((y + dy) * w + (x + dx)) * 4;
+                  r2 += temp[idx];
+                  g2 += temp[idx + 1];
+                  b2 += temp[idx + 2];
+                }
+              }
+              const idx = (y * w + x) * 4;
+              const count = 9;
+              newData[idx] = r2 / count;
+              newData[idx + 1] = g2 / count;
+              newData[idx + 2] = b2 / count;
+            }
+          }
+        }
+        // Simpan sementara
+        adjustTemp = new Uint8ClampedArray(newData);
+        // Tampilkan preview
+        const preview = ctx.createImageData(w, h);
+        preview.data.set(newData);
+        ctx.putImageData(preview, 0, 0);
+        // Render ulang objek (harus digambar ulang)
+        renderObjectsOnly();
+      };
+
+      function renderObjectsOnly() {
+        // Gambar ulang objek di atas preview
+        objects.forEach(obj => {
+          ctx.save();
+          if (obj.type === 'text') {
+            ctx.font = `${obj.size || 30}px ${obj.font || 'Arial'}`;
+            ctx.fillStyle = obj.color || '#ffffff';
+            ctx.shadowColor = obj.shadow ? 'rgba(0,0,0,0.5)' : 'transparent';
+            ctx.shadowBlur = obj.shadow ? 6 : 0;
+            if (obj.outline) {
+              ctx.strokeStyle = obj.outlineColor || '#000';
+              ctx.lineWidth = 3;
+              ctx.strokeText(obj.text, obj.x, obj.y);
+            }
+            ctx.fillText(obj.text, obj.x, obj.y);
+          } else if (obj.type === 'rect') {
+            ctx.strokeStyle = obj.color || '#00b894';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.strokeRect(obj.x, obj.y, obj.w || 80, obj.h || 60);
+          } else if (obj.type === 'circle') {
+            ctx.beginPath();
+            ctx.arc(obj.x, obj.y, obj.r || 30, 0, 2 * Math.PI);
+            ctx.strokeStyle = obj.color || '#fd79a8';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.stroke();
+          } else if (obj.type === 'line') {
+            ctx.beginPath();
+            ctx.moveTo(obj.x1, obj.y1);
+            ctx.lineTo(obj.x2, obj.y2);
+            ctx.strokeStyle = obj.color || '#fdcb6e';
+            ctx.lineWidth = obj.strokeWidth || 3;
+            ctx.stroke();
+          } else if (obj.type === 'arrow') {
+            ctx.fillStyle = obj.color || '#fdcb6e';
+            ctx.beginPath();
+            ctx.moveTo(obj.x, obj.y);
+            ctx.lineTo(obj.x - 40, obj.y - 15);
+            ctx.lineTo(obj.x - 40, obj.y + 15);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(obj.x - 60, obj.y - 4, 40, 8);
+          } else if (obj.type === 'highlight') {
+            ctx.fillStyle = 'rgba(255, 235, 59, 0.4)';
+            ctx.fillRect(obj.x, obj.y, obj.w || 150, obj.h || 40);
+          }
+          ctx.restore();
+        });
+      }
+
+      window.applyAdjustCommit = function() {
+        if (adjustTemp) {
+          baseImage.data.set(adjustTemp);
+          adjustTemp = null;
+          saveHistory();
+          render();
+          closePanel();
+        }
+      };
+
+      // Resize
+      window.applyResize = function() {
+        const w = parseInt(document.getElementById('resizeW')?.value);
+        const h = parseInt(document.getElementById('resizeH')?.value);
+        if (w > 0 && h > 0) {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = w;
+          tempCanvas.height = h;
+          const tempCtx = tempCanvas.getContext('2d');
+          tempCtx.imageSmoothingEnabled = true;
+          tempCtx.drawImage(canvas, 0, 0, w, h);
+          const newData = tempCtx.getImageData(0, 0, w, h);
+          baseImage = newData;
+          canvas.width = w;
+          canvas.height = h;
+          imageLoaded = true;
+          saveHistory();
+          render();
+          closePanel();
+        }
+      };
+
+      window.resizePreset = function(type) {
+        let w, h;
+        switch (type) {
+          case 'hd':
+            w = 1920;
+            h = 1080;
+            break;
+          case 'poster':
+            w = 600;
+            h = 900;
+            break;
+          case 'thumbnail':
+            w = 400;
+            h = 400;
+            break;
+        }
+        document.getElementById('resizeW').value = w;
+        document.getElementById('resizeH').value = h;
+        applyResize();
+      };
+
+      // =============== SAVE / LOAD PROJECT ===============
+      function saveProject() {
+        if (!baseImage) return alert('Tidak ada gambar untuk disimpan.');
+        const data = {
+          name: projectName,
+          width: canvas.width,
+          height: canvas.height,
+          baseImage: Array.from(baseImage.data),
+          objects: JSON.parse(JSON.stringify(objects)),
+          version: '1.0'
+        };
+        const json = JSON.stringify(data);
+        // Simpan ke localStorage dengan key "mbg_project"
+        localStorage.setItem('mbg_project', json);
+        alert('✅ Proyek berhasil disimpan!');
+      }
+
+      function loadProject() {
+        const raw = localStorage.getItem('mbg_project');
+        if (!raw) return alert('Tidak ada proyek tersimpan.');
+        try {
+          const data = JSON.parse(raw);
+          projectName = data.name || 'Proyek Baru';
+          projectNameEl.textContent = projectName;
+          canvas.width = data.width;
+          canvas.height = data.height;
+          const imgData = ctx.createImageData(data.width, data.height);
+          imgData.data.set(new Uint8ClampedArray(data.baseImage));
+          baseImage = imgData;
+          imageLoaded = true;
+          objects = data.objects || [];
+          saveHistory();
+          render();
+          closePanel();
+          alert('📂 Proyek berhasil dimuat!');
+        } catch (e) {
+          alert('Gagal memuat proyek.');
+        }
+      }
+
+      // =============== EXPORT ===============
+      function exportImage() {
+        if (!baseImage) return alert('Tidak ada gambar untuk diexport.');
+        // Tampilkan dialog pilihan kualitas
+        const quality = confirm('Export dengan kualitas tinggi? (OK = High, Cancel = Medium)');
+        const q = quality ? 0.95 : 0.8;
+        const link = document.createElement('a');
+        link.download = `${projectName}.png`;
+        link.href = canvas.toDataURL('image/png', q);
+        link.click();
+      }
+
+      // =============== EVENT BINDING ===============
+      // Toolbar
+      toolbarBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tool = btn.dataset.tool;
+          handleTool(tool);
+        });
+      });
+
+      // Undo/Redo
+      undoBtn.addEventListener('click', undo);
+      redoBtn.addEventListener('click', redo);
+
+      // Save
+      saveBtn.addEventListener('click', saveProject);
+
+      // Menu
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.toggle('open');
+      });
+      document.addEventListener('click', () => menuDropdown.classList.remove('open'));
+
+      document.getElementById('menuNew').addEventListener('click', () => {
+        if (confirm('Buat proyek baru? Perubahan yang belum disimpan akan hilang.')) {
+          localStorage.removeItem('mbg_project');
+          canvas.width = 800;
+          canvas.height = 600;
+          baseImage = null;
+          imageLoaded = false;
+          objects = [];
+          projectName = 'Proyek Baru';
+          projectNameEl.textContent = projectName;
+          saveHistory();
+          render();
+          closePanel();
+          menuDropdown.classList.remove('open');
+        }
+      });
+      document.getElementById('menuOpen').addEventListener('click', () => {
+        loadProject();
+        menuDropdown.classList.remove('open');
+      });
+      document.getElementById('menuExport').addEventListener('click', () => {
+        exportImage();
+        menuDropdown.classList.remove('open');
+      });
+      document.getElementById('menuCanvas').addEventListener('click', () => {
+        alert('Ukuran kanvas: ' + canvas.width + ' x ' + canvas.height);
+        menuDropdown.classList.remove('open');
+      });
+      document.getElementById('menuHelp').addEventListener('click', () => {
+        alert('MBG NYA 9F v1.0\nDibuat untuk kelas 9F.\nGunakan toolbar di bawah untuk mengedit.\nSimpan proyek dengan 💾');
+        menuDropdown.classList.remove('open');
+      });
+
+      // Back
+      backBtn.addEventListener('click', () => {
+        if (confirm('Keluar dari editor? Perubahan yang belum disimpan akan hilang.')) {
+          if (confirm('Simpan proyek sebelum keluar?')) {
+            saveProject();
+          }
+          // Reset ke kondisi awal
+          canvas.width = 800;
+          canvas.height = 600;
+          baseImage = null;
+          imageLoaded = false;
+          objects = [];
+          projectName = 'Proyek Baru';
+          projectNameEl.textContent = projectName;
+          saveHistory();
+          render();
+          closePanel();
+        }
+      });
+
+      // Project name edit
+      projectNameEl.addEventListener('click', () => {
+        const current = projectNameEl.textContent;
+        projectNameEl.contentEditable = true;
+        projectNameEl.classList.add('editing');
+        projectNameEl.focus();
+        document.execCommand('selectAll', false, null);
+      });
+      projectNameEl.addEventListener('blur', () => {
+        projectNameEl.contentEditable = false;
+        projectNameEl.classList.remove('editing');
+        const newName = projectNameEl.textContent.trim() || 'Proyek Baru';
+        projectName = newName;
+        projectNameEl.textContent = newName;
+      });
+      projectNameEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          projectNameEl.blur();
+        }
+      });
+
+      // Panel close
+      panelClose.addEventListener('click', closePanel);
+
+      // =============== INISIALISASI ===============
+      function initApp() {
+        // Cek apakah ada proyek tersimpan
+        const saved = localStorage.getItem('mbg_project');
+        if (saved) {
+          if (confirm('Ada proyek tersimpan. Muat sekarang?')) {
+            loadProject();
+            return;
+          }
+        }
+        // Default canvas
+        canvas.width = 800;
+        canvas.height = 600;
+        baseImage = null;
+        imageLoaded = false;
+        objects = [];
+        saveHistory();
+        render();
+      }
+
+      // =============== CROP RATIO ===============
+      window.setCropRatio = function(ratio) {
+        // Hanya tampilkan info
+        alert('Mode crop ' + ratio + ' (fitur sederhana)');
+      };
+
+      // =============== FUNGSI TAMBAHAN ===============
+      window.replaceImage = function() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = (e) => {
+          if (e.target.files.length) loadImageFromFile(e.target.files[0]);
+        };
+        input.click();
+        closePanel();
+      };
+
+      window.removeImage = function() {
+        if (confirm('Hapus gambar? Semua objek akan dihapus.')) {
+          baseImage = null;
+          imageLoaded = false;
+          objects = [];
+          canvas.width = 800;
+          canvas.height = 600;
+          saveHistory();
+          render();
+          closePanel();
+        }
+      };
+
+      // Override closePanel untuk reset crop
+      const origClose = closePanel;
+      closePanel = function() {
+        origClose();
+        // Reset crop state
+        isDragging = false;
+        canvas.onmousedown = null;
+        canvas.onmousemove = null;
+        canvas.onmouseup = null;
+        render();
+      };
+
+      // Resize window
+      window.addEventListener('resize', updateCanvasContainerSize);
+
+      // =============== START ===============
+      // Fungsi initApp dipanggil setelah splash
+      // tapi kita panggil sekali lagi kalau splash selesai
+      // sudah dipanggil di setTimeout
+
+      // Tapi karena initApp di atas menggunakan confirm, perlu dipanggil setelah DOM siap
+      // Kita panggil dari splash callback
+
+      // Override initApp untuk dipanggil sekali
+      let initialized = false;
+
+      function initAppOnce() {
+        if (initialized) return;
+        initialized = true;
+        initApp();
+      }
+
+      // Ganti di splash
+      const originalSplash = setTimeout;
+      setTimeout(() => {
+        splash.classList.add('hide');
+        app.classList.add('active');
+        initAppOnce();
+      }, 2500);
+
+      // Jika user mengklik splash, bisa skip
+      splash.addEventListener('click', () => {
+        splash.classList.add('hide');
+        app.classList.add('active');
+        initAppOnce();
+      });
+
+    })();
+  </script>
+</body>
+</html>
